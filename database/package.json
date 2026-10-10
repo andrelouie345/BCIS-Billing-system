@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@bcis/shared": "workspace:*",
+    "argon2": "^0.45.1",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.39.3",
     "postgres": "^3.4.5"

@@ -4,9 +4,16 @@ import helmet from '@fastify/helmet';
 import { env } from './config/env.js';
 import { createDbClient } from '@bcis/database';
 import { setupErrorHandler } from './plugins/error-handler.js';
+import { setupAuthPlugin } from './plugins/auth.js';
 import { registerHealthRoutes } from './routes/health.js';
+import { registerAuthRoutes } from './routes/auth.js';
+import { registerAdminRoutes } from './routes/admin.js';
 
-export function buildApp(): { app: FastifyInstance; db: ReturnType<typeof createDbClient>['db']; client: ReturnType<typeof createDbClient>['client'] } {
+export function buildApp(): {
+  app: FastifyInstance;
+  db: ReturnType<typeof createDbClient>['db'];
+  client: ReturnType<typeof createDbClient>['client'];
+} {
   const app = Fastify({
     logger: {
       level: env.NODE_ENV === 'test' ? 'silent' : 'info',
@@ -32,7 +39,6 @@ export function buildApp(): { app: FastifyInstance; db: ReturnType<typeof create
   const allowedOrigins = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim());
   app.register(cors, {
     origin: (origin, cb) => {
-      // Allow requests with no origin (like mobile apps, curl, or electron desktop apps)
       if (!origin) return cb(null, true);
       if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
         return cb(null, true);
@@ -48,8 +54,13 @@ export function buildApp(): { app: FastifyInstance; db: ReturnType<typeof create
   // Initialize DB Connection
   const { db, client } = createDbClient(env.DATABASE_URL);
 
+  // Setup Auth & Actor Context Plugin
+  setupAuthPlugin(app, db);
+
   // Register Routes
   registerHealthRoutes(app, db);
+  registerAuthRoutes(app, db);
+  registerAdminRoutes(app, db);
 
   return { app, db, client };
 }

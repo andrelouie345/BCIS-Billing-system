@@ -4,5 +4,4 @@ packages:
   - 'database'
 
 allowBuilds:
-  electron: true
-  esbuild: true
+  argon2: true
