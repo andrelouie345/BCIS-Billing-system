@@ -1,0 +1,24 @@
+{
+  "name": "bcis-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BCIS Subscription Billing and Collection System",
+  "scripts": {
+    "dev:api": "pnpm --filter @bcis/api dev",
+    "dev:desktop": "pnpm --filter @bcis/desktop dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "pnpm --filter @bcis/desktop test:e2e",
+    "db:generate": "pnpm --filter @bcis/database db:generate",
+    "db:migrate": "pnpm --filter @bcis/database db:migrate",
+    "db:seed": "pnpm --filter @bcis/database db:seed"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7",
+    "prettier": "^3.5.3"
+  }
+}

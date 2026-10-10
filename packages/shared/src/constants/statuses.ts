@@ -1,0 +1,69 @@
+/**
+ * BCIS System Domain Status Constants
+ */
+
+export const SUBSCRIBER_STATUS = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  TERMINATED: 'TERMINATED',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+export type SubscriberStatus = (typeof SUBSCRIBER_STATUS)[keyof typeof SUBSCRIBER_STATUS];
+
+export const SERVICE_ACCOUNT_STATUS = {
+  PENDING_INSTALLATION: 'PENDING_INSTALLATION',
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DISCONNECTED: 'DISCONNECTED',
+  TERMINATED: 'TERMINATED',
+} as const;
+export type ServiceAccountStatus = (typeof SERVICE_ACCOUNT_STATUS)[keyof typeof SERVICE_ACCOUNT_STATUS];
+
+export const INVOICE_STATUS = {
+  DRAFT: 'DRAFT',
+  UNPAID: 'UNPAID',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+  VOID: 'VOID',
+  CREDITED: 'CREDITED',
+} as const;
+export type InvoiceStatus = (typeof INVOICE_STATUS)[keyof typeof INVOICE_STATUS];
+
+export const PAYMENT_METHOD = {
+  CASH: 'CASH',
+  GCASH: 'GCASH',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  CHEQUE: 'CHEQUE',
+  OTHER: 'OTHER',
+} as const;
+export type PaymentMethod = (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD];
+
+export const GCASH_PROOF_STATUS = {
+  RECORDED: 'RECORDED',
+  PENDING_VERIFICATION: 'PENDING_VERIFICATION',
+  VERIFIED: 'VERIFIED',
+  REJECTED: 'REJECTED',
+} as const;
+export type GCashProofStatus = (typeof GCASH_PROOF_STATUS)[keyof typeof GCASH_PROOF_STATUS];
+
+export const COLLECTION_BATCH_STATUS = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  SUBMITTED: 'SUBMITTED',
+  REMITTED: 'REMITTED',
+  RECONCILED: 'RECONCILED',
+  CLOSED: 'CLOSED',
+} as const;
+export type CollectionBatchStatus = (typeof COLLECTION_BATCH_STATUS)[keyof typeof COLLECTION_BATCH_STATUS];
+
+export const LEDGER_ENTRY_TYPE = {
+  INVOICE: 'INVOICE',
+  PAYMENT: 'PAYMENT',
+  PAYMENT_REVERSAL: 'PAYMENT_REVERSAL',
+  CREDIT_ADJUSTMENT: 'CREDIT_ADJUSTMENT',
+  DEBIT_ADJUSTMENT: 'DEBIT_ADJUSTMENT',
+  ADVANCE_CREDIT_APPLIED: 'ADVANCE_CREDIT_APPLIED',
+  PENALTY: 'PENALTY',
+} as const;
+export type LedgerEntryType = (typeof LEDGER_ENTRY_TYPE)[keyof typeof LEDGER_ENTRY_TYPE];

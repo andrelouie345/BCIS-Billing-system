@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+build/
+.env
+*.log
+.DS_Store
+coverage/
+.turbo/
+*.tsbuildinfo
+reports-samples/*.pdf
+reports-samples/*.xlsx
+uploads/
+backups/
