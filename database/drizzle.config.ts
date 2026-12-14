@@ -5,7 +5,16 @@ dotenv.config({ path: '../../.env' });
 dotenv.config(); // fallback
 
 export default defineConfig({
-  schema: './src/schema/index.ts',
+  // Point directly at individual schema files; index.ts is the runtime barrel and uses
+  // .js extensions (ESM), which drizzle-kit's CJS bundler cannot resolve.
+  schema: [
+    './src/schema/settings.ts',
+    './src/schema/counters.ts',
+    './src/schema/auth.ts',
+    './src/schema/audit.ts',
+    './src/schema/subscribers.ts',
+    './src/schema/billing.ts',
+  ],
   out: './migrations',
   dialect: 'postgresql',
   dbCredentials: {

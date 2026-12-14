@@ -7,6 +7,8 @@ import {
   permissions,
   rolePermissions,
   userRoles,
+  collectionAreas,
+  collectorAssignments,
 } from './schema/index.js';
 import { PERMISSIONS, SYSTEM_ROLES } from '@bcis/shared';
 import * as argon2 from 'argon2';
@@ -406,7 +408,24 @@ export async function seedDatabase() {
       }
     }
 
-    console.log('✅ Seed complete with all 7 roles, permissions catalog, and 6 demo users.');
+    // Provide one synthetic route area and an assigned demo collector for collection walkthroughs.
+    const [demoArea] = await db.insert(collectionAreas).values({
+      code: 'MALAYBALAY',
+      name: 'Malaybalay City',
+      description: 'Synthetic demo collection area',
+    }).onConflictDoNothing().returning();
+    const area = demoArea ?? (await db.select().from(collectionAreas).where(eq(collectionAreas.code, 'MALAYBALAY')).limit(1))[0];
+    const supervisor = (await db.select().from(users).where(eq(users.username, 'supervisor1')).limit(1))[0];
+    if (area && supervisor) {
+      await db.insert(collectorAssignments).values({
+        userId: supervisor.id,
+        collectionAreaId: area.id,
+        assignedBy: 'SYSTEM_SEED',
+        isActive: true,
+      }).onConflictDoNothing();
+    }
+
+    console.log('✅ Seed complete with all 7 roles, permissions catalog, 6 demo users, and a demo collection area assignment.');
   } catch (err) {
     console.error('❌ Seeding error:', err);
     throw err;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeInvoiceStatus } from './invoice-status.js';
+import { computeInvoiceStatus, computePersistedInvoiceStatus } from './invoice-status.js';
 import { INVOICE_STATUS } from '@bcis/shared';
 
 describe('Invoice Status Engine', () => {
@@ -63,5 +63,18 @@ describe('Invoice Status Engine', () => {
         currentDate: '2026-08-17',
       })
     ).toBe(INVOICE_STATUS.UNPAID);
+  });
+
+  it('derives overdue display status from persisted open invoice data and the configured grace period', () => {
+    expect(computePersistedInvoiceStatus({
+      persistedStatus: 'OPEN', totalAmountCentavos: 100000n, paidAmountCentavos: 0n,
+      dueDate: '2026-08-15', gracePeriodDays: 3, currentDate: '2026-08-19',
+    })).toBe(INVOICE_STATUS.OVERDUE);
+  });
+
+  it('preserves terminal forgiven and cancelled invoice states', () => {
+    const input = { totalAmountCentavos: 100000n, paidAmountCentavos: 0n, dueDate: '2026-01-01', gracePeriodDays: 0, currentDate: '2026-08-19' };
+    expect(computePersistedInvoiceStatus({ ...input, persistedStatus: 'FORGIVEN' })).toBe(INVOICE_STATUS.CREDITED);
+    expect(computePersistedInvoiceStatus({ ...input, persistedStatus: 'CANCELLED' })).toBe(INVOICE_STATUS.VOID);
   });
 });

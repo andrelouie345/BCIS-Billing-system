@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS number_counters (
+  series_name VARCHAR(50) PRIMARY KEY,
+  prefix VARCHAR(20) NOT NULL DEFAULT '',
+  current_value BIGINT NOT NULL DEFAULT 0,
+  padding INTEGER NOT NULL DEFAULT 6,
+  description TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -7,6 +7,15 @@ import { UserManagementView } from './components/UserManagementView';
 import { AuditLogView } from './components/AuditLogView';
 import { ApiStatusBadge } from './components/ApiStatusBadge';
 import { SettingsModal } from './components/SettingsModal';
+import { PlanManagementView } from './components/PlanManagementView';
+import { SubscribersView } from './components/SubscribersView';
+import { BillingView } from './components/BillingView';
+import { PaymentView } from './components/PaymentView';
+import { CollectionWorkflowView } from './components/CollectionWorkflowView';
+import { ReceivablesReportView } from './components/ReceivablesReportView';
+import { ServiceOperationsView } from './components/ServiceOperationsView';
+import { GcashVerificationView } from './components/GcashVerificationView';
+import { SystemSettingsView } from './components/SystemSettingsView';
 import {
   Building2,
   Lock,
@@ -18,7 +27,6 @@ import {
   Users,
   Receipt,
   Database,
-  ArrowRight,
 } from 'lucide-react';
 
 function MainLayout({
@@ -114,7 +122,7 @@ function MainLayout({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                        Phase 2: Authentication & RBAC Active
+                        BCIS Workstation Ready
                       </span>
                       <span className="text-xs text-slate-500 font-medium">
                         Server-Enforced Granular Permissions
@@ -155,12 +163,11 @@ function MainLayout({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">2. Subscribers & Services</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Multi-service accounts (Internet, Cable, Combo), area routes, rate snapshots, and trigram search.
+                      Subscriber records, Internet/Cable/Combo plans, and service accounts with sequenced account numbers.
                     </p>
                   </div>
-                  <div className="pt-2 text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                    <span>Phase 3</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="pt-2 text-[11px] font-bold text-emerald-600">
+                    Core workflow available
                   </div>
                 </div>
 
@@ -171,12 +178,11 @@ function MainLayout({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">3. Billing & Ledger Engine</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Monthly generation, immutable finalized invoices, locked counters, and window-function running balances.
+                      Idempotent monthly invoices, sequenced invoice numbers, account balances, and one-time installation charges.
                     </p>
                   </div>
-                  <div className="pt-2 text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                    <span>Phase 4</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="pt-2 text-[11px] font-bold text-emerald-600">
+                    Core workflow available
                   </div>
                 </div>
 
@@ -187,12 +193,11 @@ function MainLayout({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">4. Payments & Allocation</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Oldest-first allocation, GCash duplicate hard-blocking, advance credit holding, and formal reversals.
+                      Cash and reviewed GCash posting, oldest-first allocation, advance credit, and linked receipt reversals.
                     </p>
                   </div>
-                  <div className="pt-2 text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                    <span>Phase 5</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="pt-2 text-[11px] font-bold text-emerald-600">
+                    Core workflow available
                   </div>
                 </div>
 
@@ -203,12 +208,11 @@ function MainLayout({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">5. Collector Accountability</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      Batch assignments, printable route sheets, remittance reconciliation, and shortage/overage tracking.
+                      Assigned routes, staged dispatch and reconciliation, sequential batches, and shortage/overage records.
                     </p>
                   </div>
-                  <div className="pt-2 text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                    <span>Phase 6</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="pt-2 text-[11px] font-bold text-emerald-600">
+                    Core workflow available
                   </div>
                 </div>
 
@@ -219,12 +223,11 @@ function MainLayout({
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">6. Receivables & Reports</h3>
                     <p className="text-xs text-slate-500 mt-1">
-                      AR aging buckets (Current, 1-30, 31-60, 61-90, 90+), suspension workflows, and ExcelJS/pdfmake exports.
+                      Full-data aging totals and invoice detail with XLSX/PDF exports and an aging summary CSV.
                     </p>
                   </div>
-                  <div className="pt-2 text-[11px] font-medium text-slate-400 flex items-center gap-1">
-                    <span>Phases 7–8</span>
-                    <ArrowRight className="w-3 h-3" />
+                  <div className="pt-2 text-[11px] font-bold text-emerald-600">
+                    Core workflow available
                   </div>
                 </div>
               </div>
@@ -235,21 +238,28 @@ function MainLayout({
 
           {currentTab === 'audit_logs' && <AuditLogView apiBaseUrl={apiBaseUrl} />}
 
-          {/* Placeholder for upcoming modules */}
-          {currentTab !== 'dashboard' && currentTab !== 'admin_users' && currentTab !== 'audit_logs' && (
-            <div className="max-w-4xl mx-auto bg-white p-8 rounded-lg border border-slate-200 text-center space-y-3 shadow-xs">
-              <div className="p-3 bg-blue-50 text-blue-600 rounded-full inline-flex">
-                <Building2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide">
-                {currentTab.replace('_', ' ')} Module
-              </h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
-                This module interface is scheduled for deployment in the subsequent phase.
-                Your current role permissions authorize access to this section.
-              </p>
-            </div>
-          )}
+          {currentTab === 'plans' && <PlanManagementView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'subscribers' && <SubscribersView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'billing' && <BillingView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'receive_payment' && <PaymentView apiBaseUrl={apiBaseUrl} mode="receive" />}
+
+          {currentTab === 'payment_history' && <PaymentView apiBaseUrl={apiBaseUrl} mode="history" />}
+
+          {currentTab === 'collections' && <CollectionWorkflowView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'receivables' && <ReceivablesReportView apiBaseUrl={apiBaseUrl} mode="receivables" />}
+
+          {currentTab === 'reports' && <ReceivablesReportView apiBaseUrl={apiBaseUrl} mode="reports" />}
+
+          {currentTab === 'service_operations' && <ServiceOperationsView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'gcash_verification' && <GcashVerificationView apiBaseUrl={apiBaseUrl} />}
+
+          {currentTab === 'settings' && <SystemSettingsView apiBaseUrl={apiBaseUrl} />}
+
         </main>
       </div>
 

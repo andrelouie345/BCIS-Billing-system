@@ -1,5 +1,6 @@
+import { allocatePaymentManually, allocatePaymentOldestFirst } from './allocate-payment.js';
 import { describe, it, expect } from 'vitest';
-import { allocatePaymentOldestFirst, OpenInvoiceForAllocation } from './allocate-payment.js';
+import type { OpenInvoiceForAllocation } from './allocate-payment.js';
 import { Money } from '@bcis/shared';
 
 describe('Payment Allocation Domain Engine', () => {
@@ -108,5 +109,43 @@ describe('Payment Allocation Domain Engine', () => {
     expect(sepAlloc?.allocatedCentavos).toBe(20100n); // 1200 - 999 = 201
     expect(sepAlloc?.newRemainingBalanceCentavos).toBe(79800n); // 999 - 201 = 798 (₱798.00 remaining)
     expect(sepAlloc?.isFullyPaid).toBe(false);
+  });
+
+  it('applies manual allocations to selected invoices and retains unallocated value as credit', () => {
+    const invoices: OpenInvoiceForAllocation[] = [
+      {
+        id: 'inv-a', invoiceNumber: 'INV-A', dueDate: '2026-08-15', invoiceDate: '2026-08-01',
+        totalAmountCentavos: 80000n, paidAmountCentavos: 0n, remainingBalanceCentavos: 80000n,
+      },
+      {
+        id: 'inv-b', invoiceNumber: 'INV-B', dueDate: '2026-09-15', invoiceDate: '2026-09-01',
+        totalAmountCentavos: 50000n, paidAmountCentavos: 0n, remainingBalanceCentavos: 50000n,
+      },
+    ];
+    const result = allocatePaymentManually(100000n, invoices, [
+      { invoiceId: 'inv-b', allocatedCentavos: 40000n },
+      { invoiceId: 'inv-a', allocatedCentavos: 50000n },
+    ]);
+
+    expect(result.totalAllocatedCentavos).toBe(90000n);
+    expect(result.unappliedCreditCentavos).toBe(10000n);
+    expect(result.allocations.map((allocation) => allocation.invoiceId)).toEqual(['inv-b', 'inv-a']);
+  });
+
+  it('rejects duplicate invoices, allocations above balance, and sums above payment', () => {
+    const invoices: OpenInvoiceForAllocation[] = [{
+      id: 'inv-a', invoiceNumber: 'INV-A', dueDate: '2026-08-15', invoiceDate: '2026-08-01',
+      totalAmountCentavos: 50000n, paidAmountCentavos: 0n, remainingBalanceCentavos: 50000n,
+    }];
+    expect(() => allocatePaymentManually(100000n, invoices, [
+      { invoiceId: 'inv-a', allocatedCentavos: 10000n },
+      { invoiceId: 'inv-a', allocatedCentavos: 10000n },
+    ])).toThrow(/more than once/);
+    expect(() => allocatePaymentManually(100000n, invoices, [
+      { invoiceId: 'inv-a', allocatedCentavos: 50001n },
+    ])).toThrow(/exceeds the remaining balance/);
+    expect(() => allocatePaymentManually(40000n, invoices, [
+      { invoiceId: 'inv-a', allocatedCentavos: 50000n },
+    ])).toThrow(/exceed the payment amount/);
   });
 });

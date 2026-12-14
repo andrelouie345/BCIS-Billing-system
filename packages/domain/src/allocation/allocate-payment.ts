@@ -8,6 +8,64 @@ export interface OpenInvoiceForAllocation {
   remainingBalanceCentavos: bigint;
 }
 
+export interface ManualInvoiceAllocationInput {
+  invoiceId: string;
+  allocatedCentavos: bigint;
+}
+
+export class ManualAllocationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ManualAllocationError';
+  }
+}
+
+export function allocatePaymentManually(
+  paymentAmountCentavos: bigint,
+  openInvoices: OpenInvoiceForAllocation[],
+  requestedAllocations: ManualInvoiceAllocationInput[],
+): PaymentAllocationPlan {
+  if (paymentAmountCentavos <= 0n) throw new ManualAllocationError('Payment amount must be strictly greater than zero centavos.');
+  if (requestedAllocations.length === 0) throw new ManualAllocationError('At least one manual invoice allocation is required.');
+
+  const invoiceById = new Map(openInvoices.map((invoice) => [invoice.id, invoice]));
+  const seenInvoiceIds = new Set<string>();
+  let totalAllocated = 0n;
+  const allocations: InvoiceAllocationResult[] = [];
+
+  for (const requested of requestedAllocations) {
+    if (seenInvoiceIds.has(requested.invoiceId)) throw new ManualAllocationError(`Invoice ${requested.invoiceId} is allocated more than once.`);
+    seenInvoiceIds.add(requested.invoiceId);
+    if (requested.allocatedCentavos <= 0n) throw new ManualAllocationError('Allocation amounts must be greater than zero centavos.');
+
+    const invoice = invoiceById.get(requested.invoiceId);
+    if (!invoice || invoice.remainingBalanceCentavos <= 0n) throw new ManualAllocationError(`Invoice ${requested.invoiceId} is not open for allocation.`);
+    if (requested.allocatedCentavos > invoice.remainingBalanceCentavos) {
+      throw new ManualAllocationError(`Allocation exceeds the remaining balance for invoice ${invoice.invoiceNumber}.`);
+    }
+
+    const newPaidAmount = invoice.paidAmountCentavos + requested.allocatedCentavos;
+    const newRemaining = invoice.remainingBalanceCentavos - requested.allocatedCentavos;
+    totalAllocated += requested.allocatedCentavos;
+    allocations.push({
+      invoiceId: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      allocatedCentavos: requested.allocatedCentavos,
+      newPaidAmountCentavos: newPaidAmount,
+      newRemainingBalanceCentavos: newRemaining,
+      isFullyPaid: newRemaining === 0n,
+    });
+  }
+
+  if (totalAllocated > paymentAmountCentavos) throw new ManualAllocationError('Manual allocations exceed the payment amount.');
+  return {
+    totalPaymentCentavos: paymentAmountCentavos,
+    totalAllocatedCentavos: totalAllocated,
+    unappliedCreditCentavos: paymentAmountCentavos - totalAllocated,
+    allocations,
+  };
+}
+
 export interface InvoiceAllocationResult {
   invoiceId: string;
   invoiceNumber: string;

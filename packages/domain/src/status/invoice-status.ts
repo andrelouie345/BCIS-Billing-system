@@ -11,6 +11,29 @@ export interface InvoiceStatusComputationInput {
   currentDate?: Date | string;
 }
 
+export interface PersistedInvoiceStatusInput {
+  persistedStatus: 'OPEN' | 'PARTIAL' | 'PAID' | 'FORGIVEN' | 'CANCELLED';
+  totalAmountCentavos: bigint;
+  paidAmountCentavos: bigint;
+  dueDate: Date | string;
+  gracePeriodDays: number;
+  currentDate?: Date | string;
+}
+
+export function computePersistedInvoiceStatus(input: PersistedInvoiceStatusInput): InvoiceStatus {
+  if (input.persistedStatus === 'FORGIVEN') return INVOICE_STATUS.CREDITED;
+  if (input.persistedStatus === 'CANCELLED') return INVOICE_STATUS.VOID;
+  return computeInvoiceStatus({
+    isDraft: false,
+    isVoid: false,
+    totalAmountCentavos: input.totalAmountCentavos,
+    paidAmountCentavos: input.paidAmountCentavos,
+    dueDate: input.dueDate,
+    gracePeriodDays: input.gracePeriodDays,
+    currentDate: input.currentDate,
+  });
+}
+
 /**
  * Pure function computing invoice status deterministically.
  */

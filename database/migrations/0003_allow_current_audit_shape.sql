@@ -1,0 +1,1 @@
+ALTER TABLE audit_logs ALTER COLUMN username DROP NOT NULL;

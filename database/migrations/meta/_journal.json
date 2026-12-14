@@ -5,15 +5,71 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1718000000000,
-      "tag": "0000_initial_schema",
+      "when": 1791676800000,
+      "tag": "0000_initial_full_schema",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1718000001000,
-      "tag": "0001_auth_and_audit",
+      "when": 1791676800001,
+      "tag": "0001_create_number_counters",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791676800002,
+      "tag": "0002_align_auth_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791676800003,
+      "tag": "0003_allow_current_audit_shape",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791676800004,
+      "tag": "0004_preserve_auth_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791676800005,
+      "tag": "0005_payment_review_and_reversals",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791676800006,
+      "tag": "0006_collection_batch_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791676800007,
+      "tag": "0007_advance_credit_applications",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791676800008,
+      "tag": "0008_service_reconnection_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791676800009,
+      "tag": "0009_collector_area_assignments",
       "breakpoints": true
     }
   ]

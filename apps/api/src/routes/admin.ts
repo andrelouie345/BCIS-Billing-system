@@ -7,6 +7,7 @@ import {
   auditLogs,
   permissions,
   rolePermissions,
+  applicationSettings,
 } from '@bcis/database';
 import { eq, desc, and, gte, lte, ilike, or } from 'drizzle-orm';
 import {
@@ -16,12 +17,71 @@ import {
   paginationQuerySchema,
   ERROR_CODES,
   PERMISSIONS,
+  updateSystemSettingsSchema,
 } from '@bcis/shared';
 import { hashPassword } from '../services/password.js';
 import { requirePermission } from '../plugins/auth.js';
 import { writeAudit } from '../services/audit.js';
 
 export function registerAdminRoutes(app: FastifyInstance, db: DatabaseInstance) {
+  const settingDefaults = {
+    grace_period_days: { value: '3', description: 'Days after the due date before an unpaid invoice becomes overdue' },
+    suspension_threshold_months: { value: '2', description: 'Months past due before an active service is flagged for suspension review' },
+  };
+
+  app.get('/admin/settings', { preHandler: [requirePermission(PERMISSIONS.SETTINGS_VIEW)] }, async (_request, reply) => {
+    const rows = await db.select().from(applicationSettings);
+    const saved = new Map(rows.map((row) => [row.key, row]));
+    const data = Object.entries(settingDefaults).map(([key, fallback]) => {
+      const row = saved.get(key);
+      return { key, value: row?.value ?? fallback.value, description: row?.description ?? fallback.description };
+    });
+    return reply.send({ success: true, data });
+  });
+
+  app.patch('/admin/settings', { preHandler: [requirePermission(PERMISSIONS.SETTINGS_MANAGE)] }, async (request, reply) => {
+    const parsed = updateSystemSettingsSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ success: false, error: {
+        code: ERROR_CODES.VALIDATION_ERROR,
+        message: 'Invalid system settings payload.',
+        details: parsed.error.flatten(),
+      } });
+    }
+    const actor = request.actor!;
+    const updates = Object.fromEntries(Object.entries(parsed.data).filter((entry): entry is [string, string] => entry[1] !== undefined));
+    const updatedRows = await db.transaction(async (tx) => {
+      const oldRows = await tx.select().from(applicationSettings);
+      const current = new Map(oldRows.map((row) => [row.key, row.value]));
+      const oldValues = Object.fromEntries(Object.entries(settingDefaults)
+        .filter(([key]) => Object.hasOwn(updates, key))
+        .map(([key, fallback]) => [key, current.get(key) ?? fallback.value]));
+      for (const [key, value] of Object.entries(updates)) {
+        const description = settingDefaults[key as keyof typeof settingDefaults].description;
+        await tx.insert(applicationSettings).values({ key, value, description, updatedBy: actor.username })
+          .onConflictDoUpdate({ target: applicationSettings.key, set: { value, description, updatedBy: actor.username, updatedAt: new Date() } });
+      }
+      await writeAudit(tx, {
+        actorId: actor.id,
+        actorUsername: actor.username,
+        action: 'SYSTEM_SETTINGS_UPDATED',
+        entity: 'application_settings',
+        reason: 'Updated application settings',
+        oldValues,
+        newValues: updates,
+        ipAddress: request.ip,
+        userAgent: request.headers['user-agent'] ?? null,
+      });
+      return tx.select().from(applicationSettings);
+    });
+    const saved = new Map(updatedRows.map((row) => [row.key, row]));
+    const data = Object.entries(settingDefaults).map(([key, fallback]) => {
+      const row = saved.get(key);
+      return { key, value: row?.value ?? fallback.value, description: row?.description ?? fallback.description };
+    });
+    return reply.send({ success: true, data });
+  });
+
   // 1. List Users (permission: user.manage or user.view)
   app.get(
     '/admin/users',

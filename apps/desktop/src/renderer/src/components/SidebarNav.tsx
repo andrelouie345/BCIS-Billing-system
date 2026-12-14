@@ -11,6 +11,7 @@ import {
   QrCode,
   Truck,
   TrendingUp,
+  Activity,
   FileText,
   UserCog,
   ShieldAlert,
@@ -79,6 +80,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ currentTab, onSelectTab 
       label: 'Receivables & Aging',
       icon: TrendingUp,
       show: hasPermission(PERMISSIONS.REPORT_VIEW) || hasPermission(PERMISSIONS.INVOICE_VIEW),
+    },
+    {
+      id: 'service_operations',
+      label: 'Service Operations',
+      icon: Activity,
+      show: hasPermission(PERMISSIONS.SERVICE_SUSPEND) || hasPermission(PERMISSIONS.SERVICE_RECONNECT),
     },
     {
       id: 'reports',
